@@ -1,3 +1,5 @@
+import frontmatter
+
 from zwei.parser import LinkParser
 from zwei.models import LinkType
 
@@ -122,3 +124,41 @@ def test_ignore_links_in_inline_code():
     assert len(links) == 2
     assert links[0].target == "Note A"
     assert links[1].target == "Note C"
+
+
+def test_parse_frontmatter():
+    content = """---
+title: My Note
+tags: [python, obsidian]
+date: 2024-01-15
+---
+
+Content here with [[Link]]"""
+
+    # Use python-frontmatter library
+    post = frontmatter.loads(content)
+
+    assert post.metadata['title'] == 'My Note'
+    assert post.metadata['tags'] == ['python', 'obsidian']
+    assert post.content == "Content here with [[Link]]"
+
+
+def test_parse_links_with_frontmatter():
+    parser = LinkParser()
+    content = """---
+title: My Note
+---
+
+First [[Link A]] on line 5
+Second [[Link B]] on line 6"""
+
+    # Parse frontmatter separately
+    post = frontmatter.loads(content)
+    # Count newlines including the blank line after frontmatter
+    frontmatter_lines = content[:content.find('---', 3) + 5].count('\n')
+
+    links = parser.parse_links(post.content, frontmatter_lines)
+
+    assert len(links) == 2
+    assert links[0].line_number == 5  # After frontmatter
+    assert links[1].line_number == 6
