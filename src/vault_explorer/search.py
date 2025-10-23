@@ -1,5 +1,5 @@
-from zwei.models import Note
-from zwei.vault import VaultService
+from vault_explorer.models import Note
+from vault_explorer.vault import VaultService
 
 
 class SearchService:

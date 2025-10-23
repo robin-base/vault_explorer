@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from zwei.models import Link, LinkType
-from zwei.vault import VaultService
+from vault_explorer.models import Link, LinkType
+from vault_explorer.vault import VaultService
 
 
 def test_load_note():

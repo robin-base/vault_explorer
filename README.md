@@ -1,4 +1,4 @@
-# Zwei
+# Vault Explorer
 
 Python library for interacting with Obsidian vaults. Provides data models and services for reading notes, parsing links, and searching vault content.
 
@@ -20,7 +20,7 @@ uv sync
 
 ```python
 from pathlib import Path
-from zwei import VaultService, SearchService
+from vault_explorer import VaultService, SearchService
 
 # Initialize vault
 vault = VaultService(Path("/path/to/vault"))

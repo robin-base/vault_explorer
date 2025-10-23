@@ -1,7 +1,7 @@
 import frontmatter
 
-from zwei.models import LinkType
-from zwei.parser import LinkParser
+from vault_explorer.models import LinkType
+from vault_explorer.parser import LinkParser
 
 
 def test_parse_simple_wikilink():

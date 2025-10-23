@@ -1,6 +1,6 @@
 import re
 
-from zwei.models import Link, LinkType
+from vault_explorer.models import Link, LinkType
 
 
 class LinkParser:

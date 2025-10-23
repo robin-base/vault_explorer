@@ -1,5 +1,5 @@
 [project]
-name = "zwei"
+name = "vault-explorer"
 version = "0.1.0"
 description = "Library for interacting with Obsidian vaults"
 requires-python = ">=3.11"

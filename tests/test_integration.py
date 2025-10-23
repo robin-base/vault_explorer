@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from zwei import SearchService, VaultService
+from vault_explorer import SearchService, VaultService
 
 
 def test_full_workflow():

@@ -3,8 +3,8 @@ from typing import Optional
 
 import frontmatter
 
-from zwei.models import Link, LinkType, Note
-from zwei.parser import LinkParser
+from vault_explorer.models import Link, LinkType, Note
+from vault_explorer.parser import LinkParser
 
 
 class VaultService:

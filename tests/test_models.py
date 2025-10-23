@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from zwei.models import Link, LinkType, Note
+from vault_explorer.models import Link, LinkType, Note
 
 
 def test_link_creation():
