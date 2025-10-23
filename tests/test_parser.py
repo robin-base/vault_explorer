@@ -74,3 +74,24 @@ def test_parse_embed_and_wikilink():
     # Second should be wikilink
     assert links[1].link_type == LinkType.WIKILINK
     assert links[1].target == "Note A"
+
+
+def test_parse_markdown_link():
+    parser = LinkParser()
+    content = "Check [this note](note.md) out"
+    links = parser.parse_links(content)
+
+    assert len(links) == 1
+    assert links[0].link_type == LinkType.MARKDOWN
+    assert links[0].target == "note.md"
+    assert links[0].display_text == "this note"
+    assert links[0].raw_text == "[this note](note.md)"
+
+
+def test_skip_external_links():
+    parser = LinkParser()
+    content = "Visit [Google](https://google.com) and [note](local.md)"
+    links = parser.parse_links(content)
+
+    assert len(links) == 1
+    assert links[0].target == "local.md"

@@ -8,6 +8,7 @@ class LinkParser:
     # Regex patterns for different link types
     WIKILINK_PATTERN = r'\[\[([^\]]+)\]\]'
     EMBED_PATTERN = r'!\[\[([^\]]+)\]\]'
+    MARKDOWN_LINK_PATTERN = r'\[([^\]]+)\]\(([^\)]+)\)'
 
     def parse_links(self, content: str, frontmatter_lines: int = 0) -> list[Link]:
         """Extract all links from markdown content.
@@ -23,6 +24,7 @@ class LinkParser:
         # Parse embeds BEFORE wikilinks (embeds are more specific)
         links.extend(self._parse_embeds(content, frontmatter_lines))
         links.extend(self._parse_wikilinks(content, frontmatter_lines))
+        links.extend(self._parse_markdown_links(content, frontmatter_lines))
         return links
 
     def _parse_wikilinks(self, content: str, offset: int = 0) -> list[Link]:
@@ -95,6 +97,32 @@ class LinkParser:
                 target=target,
                 display_text=display,
                 section=section,
+                line_number=line_num,
+                raw_text=raw_text
+            )
+            links.append(link)
+
+        return links
+
+    def _parse_markdown_links(self, content: str, offset: int = 0) -> list[Link]:
+        """Find [text](note.md) style links."""
+        links = []
+        for match in re.finditer(self.MARKDOWN_LINK_PATTERN, content):
+            raw_text = match.group(0)
+            display = match.group(1).strip()
+            target = match.group(2).strip()
+
+            line_num = content[:match.start()].count('\n') + 1 + offset
+
+            # Skip external links (http://, https://)
+            if target.startswith(('http://', 'https://')):
+                continue
+
+            link = Link(
+                link_type=LinkType.MARKDOWN,
+                target=target,
+                display_text=display,
+                section=None,
                 line_number=line_num,
                 raw_text=raw_text
             )
