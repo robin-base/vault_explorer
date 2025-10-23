@@ -32,7 +32,7 @@ class VaultService:
         note_path = Path(note_path)
 
         # Read file
-        with open(note_path, 'r', encoding='utf-8') as f:
+        with open(note_path, "r", encoding="utf-8") as f:
             file_content = f.read()
 
         # Parse frontmatter
@@ -40,8 +40,8 @@ class VaultService:
 
         # Calculate frontmatter lines for offset
         if post.metadata:
-            fm_end = file_content.find('---', 3) + 4
-            frontmatter_lines = file_content[:fm_end].count('\n')
+            fm_end = file_content.find("---", 3) + 4
+            frontmatter_lines = file_content[:fm_end].count("\n")
         else:
             frontmatter_lines = 0
 
@@ -56,7 +56,7 @@ class VaultService:
             title=title,
             content=post.content,
             frontmatter=post.metadata,
-            links=tuple(links)
+            links=tuple(links),
         )
 
         # Cache it

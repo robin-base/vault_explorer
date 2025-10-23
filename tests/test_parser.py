@@ -138,8 +138,8 @@ Content here with [[Link]]"""
     # Use python-frontmatter library
     post = frontmatter.loads(content)
 
-    assert post.metadata['title'] == 'My Note'
-    assert post.metadata['tags'] == ['python', 'obsidian']
+    assert post.metadata["title"] == "My Note"
+    assert post.metadata["tags"] == ["python", "obsidian"]
     assert post.content == "Content here with [[Link]]"
 
 
@@ -155,7 +155,7 @@ Second [[Link B]] on line 6"""
     # Parse frontmatter separately
     post = frontmatter.loads(content)
     # Count newlines including the blank line after frontmatter
-    frontmatter_lines = content[:content.find('---', 3) + 5].count('\n')
+    frontmatter_lines = content[: content.find("---", 3) + 5].count("\n")
 
     links = parser.parse_links(post.content, frontmatter_lines)
 

@@ -25,8 +25,8 @@ def test_load_note_with_frontmatter_and_links():
     note = vault.load_note(note_path)
 
     assert note.title == "Index"
-    assert note.frontmatter['title'] == 'Index'
-    assert note.frontmatter['tags'] == ['index', 'hub']
+    assert note.frontmatter["title"] == "Index"
+    assert note.frontmatter["tags"] == ["index", "hub"]
     assert len(note.links) > 0
 
     # Check link line numbers account for frontmatter
@@ -124,7 +124,7 @@ def test_resolve_broken_link():
         display_text=None,
         section=None,
         line_number=1,
-        raw_text="[[Nonexistent Note]]"
+        raw_text="[[Nonexistent Note]]",
     )
 
     resolved = vault.resolve_link(broken_link, source)

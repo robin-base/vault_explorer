@@ -6,6 +6,7 @@ from typing import Optional
 
 class LinkType(Enum):
     """Types of links found in Obsidian notes."""
+
     WIKILINK = "wikilink"
     MARKDOWN = "markdown"
     EMBED = "embed"
@@ -24,6 +25,7 @@ class Link:
         line_number: Line number where link appears (1-indexed)
         raw_text: Original markdown text of the link
     """
+
     link_type: LinkType
     target: str
     display_text: Optional[str]
@@ -43,6 +45,7 @@ class Note:
         frontmatter: Parsed YAML frontmatter as dict
         links: Tuple of all outgoing links (immutable)
     """
+
     path: Path
     title: str
     content: str

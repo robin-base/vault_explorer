@@ -1,4 +1,5 @@
 """Integration tests demonstrating full library usage."""
+
 from pathlib import Path
 
 from zwei import SearchService, VaultService

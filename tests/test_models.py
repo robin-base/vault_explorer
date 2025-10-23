@@ -10,7 +10,7 @@ def test_link_creation():
         display_text=None,
         section=None,
         line_number=10,
-        raw_text="[[Note Name]]"
+        raw_text="[[Note Name]]",
     )
     assert link.target == "Note Name"
     assert link.line_number == 10
@@ -24,7 +24,7 @@ def test_link_immutability():
         display_text=None,
         section=None,
         line_number=1,
-        raw_text="[[Note]]"
+        raw_text="[[Note]]",
     )
     try:
         link.target = "Different"
@@ -39,7 +39,7 @@ def test_note_creation():
         title="Note",
         content="Some content",
         frontmatter={"tags": ["test"]},
-        links=()
+        links=(),
     )
     assert note.title == "Note"
     assert note.content == "Some content"
@@ -53,14 +53,14 @@ def test_note_with_links():
         display_text=None,
         section=None,
         line_number=5,
-        raw_text="[[Other]]"
+        raw_text="[[Other]]",
     )
     note = Note(
         path=Path("/vault/Note.md"),
         title="Note",
         content="Content with [[Other]]",
         frontmatter={},
-        links=(link,)
+        links=(link,),
     )
     assert len(note.links) == 1
     assert note.links[0].target == "Other"

@@ -48,12 +48,12 @@ class SearchService:
         results = []
 
         # Normalize tag (remove # if present)
-        tag = tag.lstrip('#').lower()
+        tag = tag.lstrip("#").lower()
 
         for note in self.vault._notes_cache.values():
             # Check frontmatter tags
-            if 'tags' in note.frontmatter:
-                fm_tags = note.frontmatter['tags']
+            if "tags" in note.frontmatter:
+                fm_tags = note.frontmatter["tags"]
                 if isinstance(fm_tags, list):
                     if any(t.lower() == tag for t in fm_tags):
                         results.append(note)
@@ -64,7 +64,7 @@ class SearchService:
                         continue
 
             # Check content for #tag
-            if f'#{tag}' in note.content.lower():
+            if f"#{tag}" in note.content.lower():
                 results.append(note)
 
         return results
