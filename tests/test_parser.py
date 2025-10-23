@@ -95,3 +95,30 @@ def test_skip_external_links():
 
     assert len(links) == 1
     assert links[0].target == "local.md"
+
+
+def test_ignore_links_in_code_blocks():
+    parser = LinkParser()
+    content = """Regular [[Link A]]
+
+```python
+# This [[Link B]] should be ignored
+code with [[Link C]]
+```
+
+Another [[Link D]]"""
+    links = parser.parse_links(content)
+
+    assert len(links) == 2
+    assert links[0].target == "Link A"
+    assert links[1].target == "Link D"
+
+
+def test_ignore_links_in_inline_code():
+    parser = LinkParser()
+    content = "See [[Note A]] and `[[Note B]]` and [[Note C]]"
+    links = parser.parse_links(content)
+
+    assert len(links) == 2
+    assert links[0].target == "Note A"
+    assert links[1].target == "Note C"
