@@ -1,6 +1,7 @@
 from pathlib import Path
-from zwei.vault import VaultService
+
 from zwei.models import Link, LinkType
+from zwei.vault import VaultService
 
 
 def test_load_note():
@@ -52,10 +53,10 @@ def test_notes_cached():
     vault = VaultService(vault_path)
 
     # Load note twice
-    note1 = vault.load_note(vault_path / "Orphan.md")
-    note2 = vault.load_note(vault_path / "Orphan.md")
+    vault.load_note(vault_path / "Orphan.md")
+    vault.load_note(vault_path / "Orphan.md")
 
-    # Should be cached (but different objects due to immutability)
+    # Should be cached
     assert "Orphan" in vault._notes_cache
 
 
@@ -86,7 +87,7 @@ def test_resolve_wikilink():
     source = vault.load_note(vault_path / "Index.md")
 
     # Find a wikilink in the source
-    wikilink = next(l for l in source.links if l.target == "Project Alpha")
+    wikilink = next(link for link in source.links if link.target == "Project Alpha")
 
     resolved = vault.resolve_link(wikilink, source)
 
@@ -102,7 +103,7 @@ def test_resolve_markdown_link():
     source = vault.load_note(vault_path / "Index.md")
 
     # Find markdown link
-    md_link = next(l for l in source.links if l.link_type == LinkType.MARKDOWN)
+    md_link = next(link for link in source.links if link.link_type == LinkType.MARKDOWN)
 
     resolved = vault.resolve_link(md_link, source)
 

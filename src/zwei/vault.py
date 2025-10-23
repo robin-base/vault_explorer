@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Optional
+
 import frontmatter
 
 from zwei.models import Link, LinkType, Note
@@ -9,7 +10,7 @@ from zwei.parser import LinkParser
 class VaultService:
     """Service for loading and managing notes in an Obsidian vault."""
 
-    def __init__(self, vault_path: Path):
+    def __init__(self, vault_path: Path) -> None:
         """Initialize service for given vault directory.
 
         Args:

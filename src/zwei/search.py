@@ -5,7 +5,7 @@ from zwei.vault import VaultService
 class SearchService:
     """Service for searching notes in a vault."""
 
-    def __init__(self, vault: VaultService):
+    def __init__(self, vault: VaultService) -> None:
         """Initialize with vault service.
 
         Args:
