@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Optional
 import frontmatter
 
-from zwei.models import Note
+from zwei.models import Link, LinkType, Note
 from zwei.parser import LinkParser
 
 
@@ -62,3 +62,98 @@ class VaultService:
         self._notes_cache[title] = note
 
         return note
+
+    def get_all_notes(self) -> list[Note]:
+        """Recursively find and load all .md files in vault.
+
+        Returns:
+            List of all Note objects in the vault
+        """
+        notes = []
+
+        # Find all .md files recursively
+        for md_file in self.vault_path.rglob("*.md"):
+            note = self.load_note(md_file)
+            notes.append(note)
+
+        return notes
+
+    def get_note_by_title(self, title: str) -> Optional[Note]:
+        """Find note by title (case-insensitive, without .md extension).
+
+        Args:
+            title: Note title to search for
+
+        Returns:
+            Note if found, None otherwise
+        """
+        title_lower = title.lower()
+
+        # Check cache first
+        for cached_title, note in self._notes_cache.items():
+            if cached_title.lower() == title_lower:
+                return note
+
+        # Not in cache - search filesystem
+        for md_file in self.vault_path.rglob("*.md"):
+            if md_file.stem.lower() == title_lower:
+                return self.load_note(md_file)
+
+        return None
+
+    def resolve_link(self, link: Link, source_note: Note) -> Optional[Path]:
+        """Resolve link target to actual file path.
+
+        Args:
+            link: Link to resolve
+            source_note: Note containing the link
+
+        Returns:
+            Absolute path to target file if found, None otherwise
+        """
+        if link.link_type in (LinkType.WIKILINK, LinkType.EMBED):
+            # WikiLinks are resolved by title search
+            target_note = self.get_note_by_title(link.target)
+            return target_note.path if target_note else None
+
+        elif link.link_type == LinkType.MARKDOWN:
+            # Markdown links are relative paths
+            target_path = source_note.path.parent / link.target
+
+            # Normalize path
+            try:
+                target_path = target_path.resolve()
+                # Check if it's within vault and exists
+                if self.vault_path in target_path.parents and target_path.exists():
+                    return target_path
+            except (OSError, RuntimeError):
+                pass
+
+            return None
+
+        return None
+
+    def calculate_backlinks(self) -> dict[str, list[Link]]:
+        """Build backlink index for all notes.
+
+        Returns:
+            Dictionary mapping note titles to lists of links pointing to them
+        """
+        backlinks: dict[str, list[Link]] = {}
+
+        # Iterate through all cached notes
+        for source_note in self._notes_cache.values():
+            for link in source_note.links:
+                # Resolve link to find target
+                target_path = self.resolve_link(link, source_note)
+
+                if target_path:
+                    # Get target title
+                    target_title = target_path.stem
+
+                    # Add to backlinks
+                    if target_title not in backlinks:
+                        backlinks[target_title] = []
+                    backlinks[target_title].append(link)
+
+        return backlinks
