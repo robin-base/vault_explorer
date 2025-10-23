@@ -49,3 +49,28 @@ And [[Note C]] on line 2."""
     assert links[1].line_number == 1
     assert links[2].target == "Note C"
     assert links[2].line_number == 2
+
+
+def test_parse_embed():
+    parser = LinkParser()
+    content = "Here is ![[Embedded Note]] content"
+    links = parser.parse_links(content)
+
+    assert len(links) == 1
+    assert links[0].link_type == LinkType.EMBED
+    assert links[0].target == "Embedded Note"
+    assert links[0].raw_text == "![[Embedded Note]]"
+
+
+def test_parse_embed_and_wikilink():
+    parser = LinkParser()
+    content = "Link [[Note A]] and embed ![[Note B]]"
+    links = parser.parse_links(content)
+
+    assert len(links) == 2
+    # First should be embed (parsed first)
+    assert links[0].link_type == LinkType.EMBED
+    assert links[0].target == "Note B"
+    # Second should be wikilink
+    assert links[1].link_type == LinkType.WIKILINK
+    assert links[1].target == "Note A"
