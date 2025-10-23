@@ -1,6 +1,7 @@
 from pathlib import Path
-from zwei.vault import VaultService
+
 from zwei.search import SearchService
+from zwei.vault import VaultService
 
 
 def test_search_content():

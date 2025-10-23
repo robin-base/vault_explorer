@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from zwei.models import Link, LinkType, Note
 
 

@@ -1,4 +1,5 @@
 import re
+
 from zwei.models import Link, LinkType
 
 
