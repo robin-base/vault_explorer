@@ -184,6 +184,17 @@ class VaultService:
         for _ in range(depth):
             next_level = []
 
+            # Calculate backlinks once per level
+            backlinks = self.calculate_backlinks() if include_backlinks else {}
+
+            # Build reverse lookup once per level for backlink sources
+            link_to_source = {}
+            if include_backlinks:
+                cached_notes = list(self._notes_cache.values())
+                for source in cached_notes:
+                    for link in source.links:
+                        link_to_source[id(link)] = source
+
             for note in current_level:
                 # Follow outgoing links
                 for link in note.links:
@@ -196,23 +207,14 @@ class VaultService:
                         next_level.append(target_note)
 
                 # Follow backlinks if enabled
-                if include_backlinks:
-                    # Calculate backlinks for all notes (use list to avoid dict modification issues)
-                    backlinks = self.calculate_backlinks()
-
-                    # Find notes that link to current note
-                    if note.title in backlinks:
-                        # Create a snapshot of cached notes to avoid RuntimeError
-                        cached_notes = list(self._notes_cache.values())
-                        for backlink in backlinks[note.title]:
-                            # Find source note of this backlink
-                            for potential_source in cached_notes:
-                                if backlink in potential_source.links:
-                                    if potential_source.path not in visited:
-                                        visited.add(potential_source.path)
-                                        connected.append(potential_source)
-                                        next_level.append(potential_source)
-                                    break
+                if include_backlinks and note.title in backlinks:
+                    for backlink in backlinks[note.title]:
+                        if id(backlink) in link_to_source:
+                            potential_source = link_to_source[id(backlink)]
+                            if potential_source.path not in visited:
+                                visited.add(potential_source.path)
+                                connected.append(potential_source)
+                                next_level.append(potential_source)
 
             current_level = next_level
 
