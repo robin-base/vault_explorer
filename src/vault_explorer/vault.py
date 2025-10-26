@@ -142,8 +142,8 @@ class VaultService:
         """
         backlinks: dict[str, list[Link]] = {}
 
-        # Iterate through all cached notes
-        for source_note in self._notes_cache.values():
+        # Iterate through all cached notes (create list snapshot to avoid RuntimeError)
+        for source_note in list(self._notes_cache.values()):
             for link in source_note.links:
                 # Resolve link to find target
                 target_path = self.resolve_link(link, source_note)
@@ -158,3 +158,65 @@ class VaultService:
                     backlinks[target_title].append(link)
 
         return backlinks
+
+    def get_connected_notes(
+        self,
+        anchor_note: Note,
+        depth: int = 2,
+        include_backlinks: bool = True,
+    ) -> list[Note]:
+        """Traverse links/backlinks from anchor note up to specified depth.
+
+        Args:
+            anchor_note: Starting note for traversal
+            depth: How many levels deep to traverse
+            include_backlinks: Whether to follow backlinks (notes linking TO this one)
+
+        Returns:
+            List of connected notes (excluding anchor itself)
+        """
+        visited = {anchor_note.path}
+        connected = []
+
+        # BFS traversal
+        current_level = [anchor_note]
+
+        for _ in range(depth):
+            next_level = []
+
+            for note in current_level:
+                # Follow outgoing links
+                for link in note.links:
+                    target_path = self.resolve_link(link, note)
+
+                    if target_path and target_path not in visited:
+                        visited.add(target_path)
+                        target_note = self.load_note(target_path)
+                        connected.append(target_note)
+                        next_level.append(target_note)
+
+                # Follow backlinks if enabled
+                if include_backlinks:
+                    # Calculate backlinks for all notes (use list to avoid dict modification issues)
+                    backlinks = self.calculate_backlinks()
+
+                    # Find notes that link to current note
+                    if note.title in backlinks:
+                        # Create a snapshot of cached notes to avoid RuntimeError
+                        cached_notes = list(self._notes_cache.values())
+                        for backlink in backlinks[note.title]:
+                            # Find source note of this backlink
+                            for potential_source in cached_notes:
+                                if backlink in potential_source.links:
+                                    if potential_source.path not in visited:
+                                        visited.add(potential_source.path)
+                                        connected.append(potential_source)
+                                        next_level.append(potential_source)
+                                    break
+
+            current_level = next_level
+
+            if not current_level:
+                break
+
+        return connected

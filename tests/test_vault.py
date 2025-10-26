@@ -145,3 +145,55 @@ def test_calculate_backlinks():
     # Orphan should have no backlinks
     orphan_backlinks = backlinks.get("Orphan", [])
     assert len(orphan_backlinks) == 0
+
+
+def test_get_connected_notes_single_level():
+    """Test traversing links one level deep."""
+    vault_path = Path(__file__).parent / "fixtures" / "sample_vault"
+    vault = VaultService(vault_path)
+
+    # Load anchor note that links to others
+    anchor = vault.load_note(vault_path / "projects" / "Project Phoenix.md")
+
+    # Get connected notes at depth 1
+    connected = vault.get_connected_notes(anchor, depth=1)
+
+    # Should include notes that Phoenix links to
+    titles = {note.title for note in connected}
+    assert "Sarah" in titles
+    assert "Q4 Roadmap" in titles
+    assert len(connected) >= 2
+
+
+def test_get_connected_notes_with_backlinks():
+    """Test including backlinks (notes that link TO anchor)."""
+    vault_path = Path(__file__).parent / "fixtures" / "sample_vault"
+    vault = VaultService(vault_path)
+
+    # Load all notes first to populate cache (needed for backlinks)
+    vault.get_all_notes()
+
+    # Load note that is referenced by others
+    anchor = vault.load_note(vault_path / "people" / "Sarah.md")
+
+    # Get connected notes including backlinks
+    connected = vault.get_connected_notes(anchor, depth=1, include_backlinks=True)
+
+    # Should include notes that link to Sarah
+    titles = {note.title for note in connected}
+    assert "Project Phoenix" in titles
+
+
+def test_get_connected_notes_avoids_cycles():
+    """Test that circular references don't cause infinite loops."""
+    vault_path = Path(__file__).parent / "fixtures" / "sample_vault"
+    vault = VaultService(vault_path)
+
+    # Create notes with circular refs: A → B → C → A
+    # Should traverse without hanging
+    anchor = vault.load_note(vault_path / "circular" / "A.md")
+    connected = vault.get_connected_notes(anchor, depth=3)
+
+    # Should stop and return finite set
+    assert len(connected) > 0
+    assert len(connected) < 100  # Sanity check
